@@ -1776,7 +1776,10 @@ class ReporteController extends Controller
             $ancho = $canvas->get_width();
             $canvas->page_text($ancho - 90, $alto - 25, "Página {PAGE_NUM} de {PAGE_COUNT}", null, 10, array(0, 0, 0));
 
-            return $pdf->download('formulario_cinco.pdf');
+            return response($pdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="formulario_cinco.pdf"',
+            ]);
         }
 
         $spreadsheet = new Spreadsheet();

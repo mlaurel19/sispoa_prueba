@@ -291,23 +291,49 @@ export default {
             return this.$moment(String(date)).format("DD/MM/YYYY");
         },
         descargarExcel(id, tipo) {
-            let config = {
-                responseType: "blob",
-            };
-            axios
-                .post(
-                    "/admin/reportes/formulario_cinco_excel",
-                    { id: id, tipo: tipo },
-                    config
-                )
-                .then((response) => {
-                    if (tipo == "pdf") {
-                        let pdfBlob = new Blob([response.data], {
-                            type: "application/pdf",
-                        });
-                        let urlReporte = URL.createObjectURL(pdfBlob);
-                        window.open(urlReporte);
-                    } else {
+            if (tipo == "pdf") {
+                let newWindow = window.open("", "_blank");
+                if (newWindow) {
+                    newWindow.document.write("<p style='font-family:sans-serif;text-align:center;margin-top:20px;'>Generando PDF, por favor espere...</p>");
+                }
+
+                let config = { responseType: "blob" };
+                axios
+                    .post(
+                        "/admin/reportes/formulario_cinco_excel",
+                        { id: id, tipo: tipo },
+                        config
+                    )
+                    .then((response) => {
+                        if (newWindow) {
+                            let pdfBlob = new Blob([response.data], {
+                                type: "application/pdf",
+                            });
+                            let urlReporte = URL.createObjectURL(pdfBlob);
+                            newWindow.location.href = urlReporte;
+                        }
+                    })
+                    .catch((error) => {
+                        console.error(error);
+                        if (newWindow) {
+                            newWindow.document.write("<p style='font-family:sans-serif;text-align:center;margin-top:20px;color:red;'>Error al generar el PDF. Intente nuevamente.</p>");
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                text: "No se pudo generar el PDF. Verifique que su navegador permita ventanas emergentes.",
+                            });
+                        }
+                    });
+            } else {
+                let config = { responseType: "blob" };
+                axios
+                    .post(
+                        "/admin/reportes/formulario_cinco_excel",
+                        { id: id, tipo: tipo },
+                        config
+                    )
+                    .then((response) => {
                         var fileURL = window.URL.createObjectURL(
                             new Blob([response.data])
                         );
@@ -318,18 +344,17 @@ export default {
                             "formulario_cinco.xlsx"
                         );
                         document.body.appendChild(fileLink);
-
                         fileLink.click();
-                    }
-                })
-                .catch(async (error) => {
-                    console.log(error);
-                    let responseObj = await error.response.data.text();
-                    responseObj = JSON.parse(responseObj);
-                    this.enviando = false;
-                    if (error.response) {
-                    }
-                });
+                    })
+                    .catch((error) => {
+                        console.error(error);
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: "No se pudo generar el archivo Excel.",
+                        });
+                    });
+            }
         },
         getAprobado() {
             axios.get("/admin/get_aprobados").then((response) => {
