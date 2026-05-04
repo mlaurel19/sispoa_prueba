@@ -206,10 +206,10 @@
     @inject('verificacion_actividad', 'App\Models\VerificacionActividad')
     <div class="encabezado">
         <div class="logo">
-            <img src="{{ asset('imgs/' . $configuracion->first()->logo2) }}">
+            <img src="{{ public_path('imgs/' . $configuracion->first()->logo2) }}">
         </div>
         <div class="logo2">
-            <img src="{{ asset('imgs/' . $configuracion->first()->logo) }}">
+            <img src="{{ public_path('imgs/' . $configuracion->first()->logo) }}">
         </div>
         <h2 class="titulo">
             {{ $configuracion->first()->razon_social }}
@@ -271,7 +271,7 @@
                 </tr>
                 <tr>
                     <td class="azul bold">UNIDAD ORGANIZACIONAL</td>
-                    <td class="verde_claro bold">{{ $formulario->unidad->nombre }}</td>
+                    <td class="verde_claro bold">{{ $formulario->unidad ? $formulario->unidad->nombre : '' }}</td>
                 </tr>
             </tbody>
         </tr>
